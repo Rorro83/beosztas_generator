@@ -9,6 +9,8 @@ import '../../workstations/data/workstation.dart';
 import '../../workstations/logic/workstations_notifier.dart';
 import '../../scheduler_settings/logic/scheduler_settings_notifier.dart';
 import '../../scheduler_settings/data/scheduler_settings.dart';
+import '../../team_management/data/absence.dart';
+import '../../team_management/logic/absences_notifier.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -43,6 +45,35 @@ class _HomePageState extends ConsumerState<HomePage> {
     final month = date.month.toString().padLeft(2, '0');
     final day = date.day.toString().padLeft(2, '0');
     return '$year-$month-$day';
+  }
+
+  DateTime _normalizeDate(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
+
+  bool _isDateInRange(DateTime day, DateTime start, DateTime end) {
+    final target = _normalizeDate(day);
+    final from = _normalizeDate(start);
+    final to = _normalizeDate(end);
+
+    return !target.isBefore(from) && !target.isAfter(to);
+  }
+
+  bool _isEmployeeAbsentOnDay({
+    required String employeeId,
+    required DateTime day,
+    required List<Absence> absences,
+  }) {
+    for (final absence in absences) {
+      if (!absence.isApproved) continue;
+      if (absence.employeeId != employeeId) continue;
+
+      if (_isDateInRange(day, absence.startDate, absence.endDate)) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   bool _canWorkAt(Employee employee, Workstation workstation) {
@@ -589,19 +620,49 @@ class _HomePageState extends ConsumerState<HomePage> {
     List<Employee> employees,
     List<Workstation> workstations,
     List<GeneratedSchedule> history,
+    List<Absence> absences,
     SchedulerSettings? schedulerSettings,
   ) async {
     final activeEmployees = employees.where((e) => e.isActive).toList();
     final activeWorkstations = workstations.where((w) => w.isActive).toList();
 
-    final availableEmployees = List<Employee>.from(activeEmployees);
+    final absentEmployeeIds = activeEmployees
+        .where(
+          (employee) => _isEmployeeAbsentOnDay(
+            employeeId: employee.id,
+            day: _selectedDate,
+            absences: absences,
+          ),
+        )
+        .map((employee) => employee.id)
+        .toSet();
+
+    final availableActiveEmployees = activeEmployees
+        .where((employee) => !absentEmployeeIds.contains(employee.id))
+        .toList();
+
+    final availableEmployees = List<Employee>.from(availableActiveEmployees);
     final List<_GeneratedStationAssignment> result = [];
     final List<String> warnings = [];
+
+    if (absentEmployeeIds.isNotEmpty) {
+      warnings.add(
+        '${absentEmployeeIds.length} dolgozó hiányzás miatt nem beosztható ezen a napon.',
+      );
+    }
 
     if (activeEmployees.isEmpty) {
       setState(() {
         _generatedAssignments = [];
         _warnings = ['Nincs egyetlen aktív dolgozó sem.'];
+      });
+      return;
+    }
+
+    if (availableActiveEmployees.isEmpty) {
+      setState(() {
+        _generatedAssignments = [];
+        _warnings = ['Az adott napon nincs beosztható aktív dolgozó.'];
       });
       return;
     }
@@ -624,10 +685,10 @@ class _HomePageState extends ConsumerState<HomePage> {
           return b.priority.compareTo(a.priority);
         }
 
-        final aMatches = activeEmployees
+        final aMatches = availableActiveEmployees
             .where((employee) => _canWorkAt(employee, a))
             .length;
-        final bMatches = activeEmployees
+        final bMatches = availableActiveEmployees
             .where((employee) => _canWorkAt(employee, b))
             .length;
 
@@ -775,6 +836,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final schedulerSettings = ref.read(schedulerSettingsProvider);
     final employees = ref.read(employeesProvider);
     final workstations = ref.read(workstationsProvider);
+    final absences = ref.read(absencesProvider);
 
     if (employees.isEmpty || workstations.isEmpty) {
       if (!mounted) return;
@@ -803,6 +865,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         ref.read(employeesProvider),
         ref.read(workstationsProvider),
         ref.read(scheduleHistoryProvider),
+        absences,
         schedulerSettings,
       );
     }
@@ -819,6 +882,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final workstations = ref.watch(workstationsProvider);
     final history = ref.watch(scheduleHistoryProvider);
     final schedulerSettings = ref.watch(schedulerSettingsProvider);
+    final absences = ref.watch(absencesProvider);
 
     final activeEmployeesCount = employees.where((e) => e.isActive).length;
     final activeWorkstationsCount = workstations
@@ -942,6 +1006,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                   Text('Aktív munkaállomások: $activeWorkstationsCount'),
                   const SizedBox(height: 8),
                   Text('Korábbi generálások száma: ${history.length}'),
+                  const SizedBox(height: 8),
+                  Text('Rögzített hiányzások: ${absences.length}'),
                   const SizedBox(height: 16),
                   Wrap(
                     spacing: 12,
@@ -953,12 +1019,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                         label: const Text('Dátum kiválasztása'),
                       ),
                       FilledButton.icon(
-                        onPressed: () async => await _generateSchedule(
-                          employees,
-                          workstations,
-                          history,
-                          schedulerSettings,
-                        ),
+                        onPressed: () async {
+                          await _generateSchedule(
+                            employees,
+                            workstations,
+                            history,
+                            absences,
+                            schedulerSettings,
+                          );
+                        },
                         icon: const Icon(Icons.auto_awesome),
                         label: const Text('Beosztás generálása'),
                       ),
@@ -1039,10 +1108,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      employee.name +
-                                          (employee.shortName.isNotEmpty
-                                              ? ' (${employee.shortName})'
-                                              : ''),
+                                      '${employee.name}'
+                                      '${employee.shortName.isNotEmpty ? ' (${employee.shortName})' : ''}',
                                     ),
                                   ),
                                 ],

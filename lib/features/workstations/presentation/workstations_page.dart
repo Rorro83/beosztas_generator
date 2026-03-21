@@ -3,21 +3,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../logic/workstations_notifier.dart';
 import 'workstation_form_page.dart';
 
-class WorkstationsPage extends ConsumerWidget {
+class WorkstationsPage extends StatelessWidget {
   const WorkstationsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(body: WorkstationsView());
+  }
+}
+
+class WorkstationsView extends ConsumerWidget {
+  const WorkstationsView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final workstations = ref.watch(workstationsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Munkaállomások')),
       body: workstations.isEmpty
           ? const Center(child: Text('Még nincsenek munkaállomások.'))
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: workstations.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final workstation = workstations[index];
 

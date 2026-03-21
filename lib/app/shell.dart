@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import '../features/employees/presentation/employees_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/statistics/presentation/statistics_page.dart';
-import '../features/workstations/presentation/workstations_page.dart';
+import '../features/team_management/presentation/pages/team_management_page.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -13,11 +12,10 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _currentIndex = 2;
+  int _currentIndex = 1;
 
   late final List<Widget> _pages = const [
-    EmployeesPage(),
-    WorkstationsPage(),
+    TeamManagementPage(),
     HomePage(),
     StatisticsPage(),
     SettingsPage(),
@@ -34,14 +32,9 @@ class _AppShellState extends State<AppShell> {
         },
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.people_alt_outlined),
-            selectedIcon: Icon(Icons.people_alt),
-            label: 'Dolgozók',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.work_outline),
-            selectedIcon: Icon(Icons.work),
-            label: 'Állomások',
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups),
+            label: 'Team',
           ),
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

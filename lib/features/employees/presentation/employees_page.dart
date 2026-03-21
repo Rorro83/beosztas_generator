@@ -3,21 +3,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../logic/employees_notifier.dart';
 import 'employee_form_page.dart';
 
-class EmployeesPage extends ConsumerWidget {
+class EmployeesPage extends StatelessWidget {
   const EmployeesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(body: EmployeesView());
+  }
+}
+
+class EmployeesView extends ConsumerWidget {
+  const EmployeesView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final employees = ref.watch(employeesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Dolgozók')),
       body: employees.isEmpty
           ? const Center(child: Text('Még nincsenek dolgozók felvéve.'))
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: employees.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final employee = employees[index];
 
