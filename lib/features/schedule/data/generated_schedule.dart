@@ -13,7 +13,8 @@ class GeneratedSchedule {
 
   late DateTime date;
   late DateTime createdAt;
-  late List<GeneratedAssignment> assignments;
+
+  late List<GeneratedScheduleBlock> blocks;
 
   @enumerated
   late ScheduleStatus status;
@@ -24,6 +25,29 @@ class GeneratedSchedule {
     required this.id,
     required this.date,
     required this.createdAt,
+    required this.blocks,
+    required this.status,
+  });
+}
+
+@embedded
+class GeneratedScheduleBlock {
+  late String id;
+  late int order;
+  late DateTime startTime;
+  late DateTime endTime;
+  late List<GeneratedAssignment> assignments;
+
+  @enumerated
+  late ScheduleStatus status;
+
+  GeneratedScheduleBlock();
+
+  GeneratedScheduleBlock.create({
+    required this.id,
+    required this.order,
+    required this.startTime,
+    required this.endTime,
     required this.assignments,
     required this.status,
   });

@@ -4,6 +4,7 @@ import 'package:excel/excel.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../data/generated_schedule.dart';
+import 'generated_schedule_extensions.dart';
 
 enum ExcelExportStyle { report, printable }
 
@@ -54,7 +55,7 @@ class ExcelExportService {
     for (int i = 0; i < normalizedSchedules.length; i++) {
       final schedule = normalizedSchedules[i];
 
-      if (schedule.assignments.isEmpty) {
+      if (schedule.allAssignments.isEmpty) {
         _writeDailyRow(
           sheet: sheet,
           rowIndex: rowIndex,
@@ -66,7 +67,7 @@ class ExcelExportService {
         );
         rowIndex++;
       } else {
-        for (final assignment in schedule.assignments) {
+        for (final assignment in schedule.allAssignments) {
           _writeDailyRow(
             sheet: sheet,
             rowIndex: rowIndex,
@@ -158,7 +159,7 @@ class ExcelExportService {
       for (int i = 0; i < daySchedules.length; i++) {
         final schedule = daySchedules[i];
 
-        if (schedule.assignments.isEmpty) {
+        if (schedule.allAssignments.isEmpty) {
           _writeWeeklyRow(
             sheet: sheet,
             rowIndex: rowIndex,
@@ -171,7 +172,7 @@ class ExcelExportService {
           );
           rowIndex++;
         } else {
-          for (final assignment in schedule.assignments) {
+          for (final assignment in schedule.allAssignments) {
             _writeWeeklyRow(
               sheet: sheet,
               rowIndex: rowIndex,
@@ -229,7 +230,7 @@ class ExcelExportService {
     int itemIndex = 1;
 
     for (final schedule in normalizedSchedules) {
-      if (schedule.assignments.isEmpty) {
+      if (schedule.allAssignments.isEmpty) {
         _setBodyCell(
           sheet,
           rowIndex,
@@ -245,7 +246,7 @@ class ExcelExportService {
         continue;
       }
 
-      for (final assignment in schedule.assignments) {
+      for (final assignment in schedule.allAssignments) {
         _setBodyCell(
           sheet,
           rowIndex,
@@ -334,7 +335,7 @@ class ExcelExportService {
       }
 
       for (final schedule in daySchedules) {
-        if (schedule.assignments.isEmpty) {
+        if (schedule.allAssignments.isEmpty) {
           _setBodyCell(
             sheet,
             rowIndex,
@@ -358,7 +359,7 @@ class ExcelExportService {
           continue;
         }
 
-        for (final assignment in schedule.assignments) {
+        for (final assignment in schedule.allAssignments) {
           _setBodyCell(
             sheet,
             rowIndex,

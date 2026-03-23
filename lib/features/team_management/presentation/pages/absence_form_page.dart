@@ -63,6 +63,50 @@ class _AbsenceFormPageState extends ConsumerState<AbsenceFormPage> {
     return '$year.$month.$day';
   }
 
+  DateTime _normalizeDate(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
+
+  bool _rangesOverlap(
+    DateTime startA,
+    DateTime endA,
+    DateTime startB,
+    DateTime endB,
+  ) {
+    final aStart = _normalizeDate(startA);
+    final aEnd = _normalizeDate(endA);
+    final bStart = _normalizeDate(startB);
+    final bEnd = _normalizeDate(endB);
+
+    return !aEnd.isBefore(bStart) && !bEnd.isBefore(aStart);
+  }
+
+  Absence? _findOverlappingAbsence(List<Absence> absences) {
+    if (_selectedEmployeeId == null) return null;
+
+    for (final absence in absences) {
+      final isSameEmployee = absence.employeeId == _selectedEmployeeId;
+      if (!isSameEmployee) continue;
+
+      final isEditingSameRecord =
+          widget.absence != null && absence.id == widget.absence!.id;
+      if (isEditingSameRecord) continue;
+
+      final overlaps = _rangesOverlap(
+        _startDate,
+        _endDate,
+        absence.startDate,
+        absence.endDate,
+      );
+
+      if (overlaps) {
+        return absence;
+      }
+    }
+
+    return null;
+  }
+
   Future<void> _pickStartDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -100,6 +144,33 @@ class _AbsenceFormPageState extends ConsumerState<AbsenceFormPage> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedEmployeeId == null) return;
+
+    if (_normalizeDate(_endDate).isBefore(_normalizeDate(_startDate))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('A zárónap nem lehet korábbi, mint a kezdőnap.'),
+        ),
+      );
+      return;
+    }
+
+    final absences = ref.read(absencesProvider);
+    final overlappingAbsence = _findOverlappingAbsence(absences);
+
+    if (overlappingAbsence != null) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Ehhez a dolgozóhoz már tartozik átfedő hiányzás '
+            '(${_formatDate(overlappingAbsence.startDate)} - '
+            '${_formatDate(overlappingAbsence.endDate)}).',
+          ),
+        ),
+      );
+      return;
+    }
 
     final absence = Absence.create(
       id: widget.absence?.id ?? const Uuid().v4(),
@@ -152,7 +223,7 @@ class _AbsenceFormPageState extends ConsumerState<AbsenceFormPage> {
                 child: Column(
                   children: [
                     DropdownButtonFormField<String>(
-                      value: _selectedEmployeeId,
+                      initialValue: _selectedEmployeeId,
                       decoration: const InputDecoration(
                         labelText: 'Dolgozó',
                         border: OutlineInputBorder(),
@@ -179,7 +250,7 @@ class _AbsenceFormPageState extends ConsumerState<AbsenceFormPage> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<AbsenceType>(
-                      value: _selectedType,
+                      initialValue: _selectedType,
                       decoration: const InputDecoration(
                         labelText: 'Típus',
                         border: OutlineInputBorder(),

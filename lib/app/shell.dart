@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../features/calendar/presentation/calendar_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/statistics/presentation/statistics_page.dart';
@@ -12,10 +14,11 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _currentIndex = 1;
+  int _currentIndex = 2;
 
   late final List<Widget> _pages = const [
     TeamManagementPage(),
+    CalendarPage(),
     HomePage(),
     StatisticsPage(),
     SettingsPage(),
@@ -35,6 +38,11 @@ class _AppShellState extends State<AppShell> {
             icon: Icon(Icons.groups_outlined),
             selectedIcon: Icon(Icons.groups),
             label: 'Team',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month),
+            label: 'Naptár',
           ),
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

@@ -17,12 +17,12 @@ const GeneratedScheduleSchema = CollectionSchema(
   name: r'GeneratedSchedule',
   id: -8234060268176867331,
   properties: {
-    r'assignments': PropertySchema(
+    r'blocks': PropertySchema(
       id: 0,
-      name: r'assignments',
+      name: r'blocks',
       type: IsarType.objectList,
 
-      target: r'GeneratedAssignment',
+      target: r'GeneratedScheduleBlock',
     ),
     r'createdAt': PropertySchema(
       id: 1,
@@ -60,7 +60,10 @@ const GeneratedScheduleSchema = CollectionSchema(
     ),
   },
   links: {},
-  embeddedSchemas: {r'GeneratedAssignment': GeneratedAssignmentSchema},
+  embeddedSchemas: {
+    r'GeneratedScheduleBlock': GeneratedScheduleBlockSchema,
+    r'GeneratedAssignment': GeneratedAssignmentSchema,
+  },
 
   getId: _generatedScheduleGetId,
   getLinks: _generatedScheduleGetLinks,
@@ -74,12 +77,12 @@ int _generatedScheduleEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
-  bytesCount += 3 + object.assignments.length * 3;
+  bytesCount += 3 + object.blocks.length * 3;
   {
-    final offsets = allOffsets[GeneratedAssignment]!;
-    for (var i = 0; i < object.assignments.length; i++) {
-      final value = object.assignments[i];
-      bytesCount += GeneratedAssignmentSchema.estimateSize(
+    final offsets = allOffsets[GeneratedScheduleBlock]!;
+    for (var i = 0; i < object.blocks.length; i++) {
+      final value = object.blocks[i];
+      bytesCount += GeneratedScheduleBlockSchema.estimateSize(
         value,
         offsets,
         allOffsets,
@@ -96,11 +99,11 @@ void _generatedScheduleSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeObjectList<GeneratedAssignment>(
+  writer.writeObjectList<GeneratedScheduleBlock>(
     offsets[0],
     allOffsets,
-    GeneratedAssignmentSchema.serialize,
-    object.assignments,
+    GeneratedScheduleBlockSchema.serialize,
+    object.blocks,
   );
   writer.writeDateTime(offsets[1], object.createdAt);
   writer.writeDateTime(offsets[2], object.date);
@@ -115,12 +118,12 @@ GeneratedSchedule _generatedScheduleDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = GeneratedSchedule();
-  object.assignments =
-      reader.readObjectList<GeneratedAssignment>(
+  object.blocks =
+      reader.readObjectList<GeneratedScheduleBlock>(
         offsets[0],
-        GeneratedAssignmentSchema.deserialize,
+        GeneratedScheduleBlockSchema.deserialize,
         allOffsets,
-        GeneratedAssignment(),
+        GeneratedScheduleBlock(),
       ) ??
       [];
   object.createdAt = reader.readDateTime(offsets[1]);
@@ -141,11 +144,11 @@ P _generatedScheduleDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readObjectList<GeneratedAssignment>(
+      return (reader.readObjectList<GeneratedScheduleBlock>(
                 offset,
-                GeneratedAssignmentSchema.deserialize,
+                GeneratedScheduleBlockSchema.deserialize,
                 allOffsets,
-                GeneratedAssignment(),
+                GeneratedScheduleBlock(),
               ) ??
               [])
           as P;
@@ -388,42 +391,42 @@ extension GeneratedScheduleQueryWhere
 extension GeneratedScheduleQueryFilter
     on QueryBuilder<GeneratedSchedule, GeneratedSchedule, QFilterCondition> {
   QueryBuilder<GeneratedSchedule, GeneratedSchedule, QAfterFilterCondition>
-  assignmentsLengthEqualTo(int length) {
+  blocksLengthEqualTo(int length) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'assignments', length, true, length, true);
+      return query.listLength(r'blocks', length, true, length, true);
     });
   }
 
   QueryBuilder<GeneratedSchedule, GeneratedSchedule, QAfterFilterCondition>
-  assignmentsIsEmpty() {
+  blocksIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'assignments', 0, true, 0, true);
+      return query.listLength(r'blocks', 0, true, 0, true);
     });
   }
 
   QueryBuilder<GeneratedSchedule, GeneratedSchedule, QAfterFilterCondition>
-  assignmentsIsNotEmpty() {
+  blocksIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'assignments', 0, false, 999999, true);
+      return query.listLength(r'blocks', 0, false, 999999, true);
     });
   }
 
   QueryBuilder<GeneratedSchedule, GeneratedSchedule, QAfterFilterCondition>
-  assignmentsLengthLessThan(int length, {bool include = false}) {
+  blocksLengthLessThan(int length, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'assignments', 0, true, length, include);
+      return query.listLength(r'blocks', 0, true, length, include);
     });
   }
 
   QueryBuilder<GeneratedSchedule, GeneratedSchedule, QAfterFilterCondition>
-  assignmentsLengthGreaterThan(int length, {bool include = false}) {
+  blocksLengthGreaterThan(int length, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'assignments', length, include, 999999, true);
+      return query.listLength(r'blocks', length, include, 999999, true);
     });
   }
 
   QueryBuilder<GeneratedSchedule, GeneratedSchedule, QAfterFilterCondition>
-  assignmentsLengthBetween(
+  blocksLengthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
@@ -431,7 +434,7 @@ extension GeneratedScheduleQueryFilter
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.listLength(
-        r'assignments',
+        r'blocks',
         lower,
         includeLower,
         upper,
@@ -801,9 +804,9 @@ extension GeneratedScheduleQueryFilter
 extension GeneratedScheduleQueryObject
     on QueryBuilder<GeneratedSchedule, GeneratedSchedule, QFilterCondition> {
   QueryBuilder<GeneratedSchedule, GeneratedSchedule, QAfterFilterCondition>
-  assignmentsElement(FilterQuery<GeneratedAssignment> q) {
+  blocksElement(FilterQuery<GeneratedScheduleBlock> q) {
     return QueryBuilder.apply(this, (query) {
-      return query.object(q, r'assignments');
+      return query.object(q, r'blocks');
     });
   }
 }
@@ -981,10 +984,14 @@ extension GeneratedScheduleQueryProperty
     });
   }
 
-  QueryBuilder<GeneratedSchedule, List<GeneratedAssignment>, QQueryOperations>
-  assignmentsProperty() {
+  QueryBuilder<
+    GeneratedSchedule,
+    List<GeneratedScheduleBlock>,
+    QQueryOperations
+  >
+  blocksProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'assignments');
+      return query.addPropertyName(r'blocks');
     });
   }
 
@@ -1018,6 +1025,725 @@ extension GeneratedScheduleQueryProperty
 // **************************************************************************
 // IsarEmbeddedGenerator
 // **************************************************************************
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const GeneratedScheduleBlockSchema = Schema(
+  name: r'GeneratedScheduleBlock',
+  id: 4103196742893028250,
+  properties: {
+    r'assignments': PropertySchema(
+      id: 0,
+      name: r'assignments',
+      type: IsarType.objectList,
+
+      target: r'GeneratedAssignment',
+    ),
+    r'endTime': PropertySchema(
+      id: 1,
+      name: r'endTime',
+      type: IsarType.dateTime,
+    ),
+    r'id': PropertySchema(id: 2, name: r'id', type: IsarType.string),
+    r'order': PropertySchema(id: 3, name: r'order', type: IsarType.long),
+    r'startTime': PropertySchema(
+      id: 4,
+      name: r'startTime',
+      type: IsarType.dateTime,
+    ),
+    r'status': PropertySchema(
+      id: 5,
+      name: r'status',
+      type: IsarType.byte,
+      enumMap: _GeneratedScheduleBlockstatusEnumValueMap,
+    ),
+  },
+
+  estimateSize: _generatedScheduleBlockEstimateSize,
+  serialize: _generatedScheduleBlockSerialize,
+  deserialize: _generatedScheduleBlockDeserialize,
+  deserializeProp: _generatedScheduleBlockDeserializeProp,
+);
+
+int _generatedScheduleBlockEstimateSize(
+  GeneratedScheduleBlock object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.assignments.length * 3;
+  {
+    final offsets = allOffsets[GeneratedAssignment]!;
+    for (var i = 0; i < object.assignments.length; i++) {
+      final value = object.assignments[i];
+      bytesCount += GeneratedAssignmentSchema.estimateSize(
+        value,
+        offsets,
+        allOffsets,
+      );
+    }
+  }
+  bytesCount += 3 + object.id.length * 3;
+  return bytesCount;
+}
+
+void _generatedScheduleBlockSerialize(
+  GeneratedScheduleBlock object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeObjectList<GeneratedAssignment>(
+    offsets[0],
+    allOffsets,
+    GeneratedAssignmentSchema.serialize,
+    object.assignments,
+  );
+  writer.writeDateTime(offsets[1], object.endTime);
+  writer.writeString(offsets[2], object.id);
+  writer.writeLong(offsets[3], object.order);
+  writer.writeDateTime(offsets[4], object.startTime);
+  writer.writeByte(offsets[5], object.status.index);
+}
+
+GeneratedScheduleBlock _generatedScheduleBlockDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = GeneratedScheduleBlock();
+  object.assignments =
+      reader.readObjectList<GeneratedAssignment>(
+        offsets[0],
+        GeneratedAssignmentSchema.deserialize,
+        allOffsets,
+        GeneratedAssignment(),
+      ) ??
+      [];
+  object.endTime = reader.readDateTime(offsets[1]);
+  object.id = reader.readString(offsets[2]);
+  object.order = reader.readLong(offsets[3]);
+  object.startTime = reader.readDateTime(offsets[4]);
+  object.status =
+      _GeneratedScheduleBlockstatusValueEnumMap[reader.readByteOrNull(
+        offsets[5],
+      )] ??
+      ScheduleStatus.full;
+  return object;
+}
+
+P _generatedScheduleBlockDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readObjectList<GeneratedAssignment>(
+                offset,
+                GeneratedAssignmentSchema.deserialize,
+                allOffsets,
+                GeneratedAssignment(),
+              ) ??
+              [])
+          as P;
+    case 1:
+      return (reader.readDateTime(offset)) as P;
+    case 2:
+      return (reader.readString(offset)) as P;
+    case 3:
+      return (reader.readLong(offset)) as P;
+    case 4:
+      return (reader.readDateTime(offset)) as P;
+    case 5:
+      return (_GeneratedScheduleBlockstatusValueEnumMap[reader.readByteOrNull(
+                offset,
+              )] ??
+              ScheduleStatus.full)
+          as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+const _GeneratedScheduleBlockstatusEnumValueMap = {
+  'full': 0,
+  'partial': 1,
+  'empty': 2,
+};
+const _GeneratedScheduleBlockstatusValueEnumMap = {
+  0: ScheduleStatus.full,
+  1: ScheduleStatus.partial,
+  2: ScheduleStatus.empty,
+};
+
+extension GeneratedScheduleBlockQueryFilter
+    on
+        QueryBuilder<
+          GeneratedScheduleBlock,
+          GeneratedScheduleBlock,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  assignmentsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'assignments', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  assignmentsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'assignments', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  assignmentsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'assignments', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  assignmentsLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'assignments', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  assignmentsLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'assignments', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  assignmentsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'assignments',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  endTimeEqualTo(DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'endTime', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  endTimeGreaterThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'endTime',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  endTimeLessThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'endTime',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  endTimeBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'endTime',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'id',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idLessThan(String value, {bool include = false, bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'id',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'id',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'id',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'id',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  idIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'id', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  orderEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'order', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  orderGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'order',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  orderLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'order',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  orderBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'order',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  startTimeEqualTo(DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'startTime', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  startTimeGreaterThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'startTime',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  startTimeLessThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'startTime',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  startTimeBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'startTime',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  statusEqualTo(ScheduleStatus value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'status', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  statusGreaterThan(ScheduleStatus value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'status',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  statusLessThan(ScheduleStatus value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'status',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  statusBetween(
+    ScheduleStatus lower,
+    ScheduleStatus upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'status',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+}
+
+extension GeneratedScheduleBlockQueryObject
+    on
+        QueryBuilder<
+          GeneratedScheduleBlock,
+          GeneratedScheduleBlock,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    GeneratedScheduleBlock,
+    GeneratedScheduleBlock,
+    QAfterFilterCondition
+  >
+  assignmentsElement(FilterQuery<GeneratedAssignment> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'assignments');
+    });
+  }
+}
 
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types

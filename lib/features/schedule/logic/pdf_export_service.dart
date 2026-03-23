@@ -2,6 +2,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../data/generated_schedule.dart';
+import 'generated_schedule_extensions.dart';
 
 class PdfExportService {
   static Future<pw.Document> buildDailySchedulePdf({
@@ -178,10 +179,10 @@ class PdfExportService {
             ],
           ),
           pw.SizedBox(height: 8),
-          if (schedule.assignments.isEmpty)
+          if (schedule.allAssignments.isEmpty)
             pw.Text('Nincs kiosztás ebben a beosztásban.')
           else
-            ...schedule.assignments.map(
+            ...schedule.allAssignments.map(
               (assignment) => pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 6),
                 child: pw.Text(
