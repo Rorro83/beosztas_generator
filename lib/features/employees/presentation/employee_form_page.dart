@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../workstations/logic/workstations_notifier.dart';
 import '../data/employee.dart';
 import '../logic/employees_notifier.dart';
@@ -18,47 +19,49 @@ class _EmployeeFormPageState extends ConsumerState<EmployeeFormPage> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
-  late final TextEditingController _shortNameController;
   late final TextEditingController _codeController;
 
-  bool _isActive = true;
-
   late List<String> _allowedStations;
-  late List<String> _blockedStations;
-  late List<String> _preferredStations;
-  late List<String> _nonPreferredStations;
+  late Map<String, int> _stationPreferences;
+
+  bool _stationsExpanded = true;
+
+  static const List<int> _preferenceSteps = [-2, -1, 0, 1, 2];
 
   @override
   void initState() {
     super.initState();
 
     _nameController = TextEditingController(text: widget.employee?.name ?? '');
-    _shortNameController = TextEditingController(
-      text: widget.employee?.shortName ?? '',
-    );
     _codeController = TextEditingController(
       text: widget.employee?.employeeCode ?? '',
     );
 
-    _isActive = widget.employee?.isActive ?? true;
     _allowedStations = List<String>.from(
       widget.employee?.allowedStations ?? [],
     );
-    _blockedStations = List<String>.from(
-      widget.employee?.blockedStations ?? [],
-    );
-    _preferredStations = List<String>.from(
-      widget.employee?.preferredStations ?? [],
-    );
-    _nonPreferredStations = List<String>.from(
-      widget.employee?.nonPreferredStations ?? [],
-    );
+    _stationPreferences = _buildPreferenceMap(widget.employee);
+  }
+
+  Map<String, int> _buildPreferenceMap(Employee? employee) {
+    final map = <String, int>{};
+
+    if (employee == null) return map;
+
+    for (var i = 0; i < employee.stationPreferenceStationIds.length; i++) {
+      final stationId = employee.stationPreferenceStationIds[i];
+      final value = i < employee.stationPreferenceValues.length
+          ? employee.stationPreferenceValues[i]
+          : 0;
+      map[stationId] = value.clamp(-2, 2);
+    }
+
+    return map;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _shortNameController.dispose();
     _codeController.dispose();
     super.dispose();
   }
@@ -69,67 +72,43 @@ class _EmployeeFormPageState extends ConsumerState<EmployeeFormPage> {
         if (!_allowedStations.contains(stationId)) {
           _allowedStations.add(stationId);
         }
-        _blockedStations.remove(stationId);
+        _stationPreferences.putIfAbsent(stationId, () => 0);
       } else {
         _allowedStations.remove(stationId);
+        _stationPreferences.remove(stationId);
       }
     });
   }
 
-  void _toggleBlockedStation(String stationId, bool selected) {
+  void _setPreference(String stationId, int value) {
     setState(() {
-      if (selected) {
-        if (!_blockedStations.contains(stationId)) {
-          _blockedStations.add(stationId);
-        }
-        _allowedStations.remove(stationId);
-      } else {
-        _blockedStations.remove(stationId);
-      }
+      _stationPreferences[stationId] = value.clamp(-2, 2);
     });
   }
 
-  void _togglePreferredStation(String stationId, bool selected) {
-    setState(() {
-      if (selected) {
-        if (!_preferredStations.contains(stationId)) {
-          _preferredStations.add(stationId);
-        }
-        _nonPreferredStations.remove(stationId);
-      } else {
-        _preferredStations.remove(stationId);
-      }
-    });
-  }
-
-  void _toggleNonPreferredStation(String stationId, bool selected) {
-    setState(() {
-      if (selected) {
-        if (!_nonPreferredStations.contains(stationId)) {
-          _nonPreferredStations.add(stationId);
-        }
-        _preferredStations.remove(stationId);
-      } else {
-        _nonPreferredStations.remove(stationId);
-      }
-    });
-  }
-
-  void _save() async {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+
+    final sortedAllowedStations = List<String>.from(_allowedStations);
+
+    final preferenceStationIds = <String>[];
+    final preferenceValues = <int>[];
+
+    for (final stationId in sortedAllowedStations) {
+      preferenceStationIds.add(stationId);
+      preferenceValues.add((_stationPreferences[stationId] ?? 0).clamp(-2, 2));
+    }
 
     final employee = Employee.create(
       id: widget.employee?.id ?? const Uuid().v4(),
       name: _nameController.text.trim(),
-      shortName: _shortNameController.text.trim(),
       employeeCode: _codeController.text.trim(),
-      isActive: _isActive,
-      allowedStations: _allowedStations,
-      blockedStations: _blockedStations,
-      preferredStations: _preferredStations,
-      nonPreferredStations: _nonPreferredStations,
+      isActive: true,
+      allowedStations: sortedAllowedStations,
       maxAssignmentsPerWeek: widget.employee?.maxAssignmentsPerWeek ?? 5,
       minimumRestDays: widget.employee?.minimumRestDays ?? 0,
+      stationPreferenceStationIds: preferenceStationIds,
+      stationPreferenceValues: preferenceValues,
     );
 
     if (widget.employee != null) {
@@ -144,6 +123,40 @@ class _EmployeeFormPageState extends ConsumerState<EmployeeFormPage> {
 
     if (mounted) {
       Navigator.of(context).pop();
+    }
+  }
+
+  String _preferenceLabel(int value) {
+    switch (value) {
+      case -2:
+        return '-2';
+      case -1:
+        return '-1';
+      case 0:
+        return '0';
+      case 1:
+        return '1';
+      case 2:
+        return '2';
+      default:
+        return '0';
+    }
+  }
+
+  String _preferenceDescription(int value) {
+    switch (value) {
+      case -2:
+        return 'Csak akkor rakja ide, ha mást nem tud.';
+      case -1:
+        return 'Ritkábban kerüljön erre az állomásra.';
+      case 0:
+        return 'Normál beállítás.';
+      case 1:
+        return 'Gyakrabban kerüljön erre az állomásra.';
+      case 2:
+        return 'Egy nap akár kétszer is kiosztható ide.';
+      default:
+        return 'Normál beállítás.';
     }
   }
 
@@ -178,15 +191,6 @@ class _EmployeeFormPageState extends ConsumerState<EmployeeFormPage> {
               ),
               const SizedBox(height: 12),
               TextFormField(
-                controller: _shortNameController,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Rövid név',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
                 controller: _codeController,
                 textInputAction: TextInputAction.done,
                 decoration: const InputDecoration(
@@ -194,241 +198,165 @@ class _EmployeeFormPageState extends ConsumerState<EmployeeFormPage> {
                   border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 12),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _isActive,
-                title: const Text('Aktív dolgozó'),
-                onChanged: (value) {
-                  setState(() => _isActive = value);
-                },
-              ),
               const SizedBox(height: 16),
-
               Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: workstations.isEmpty
-                      ? const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Engedélyezett állomások',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                ),
+                child: Theme(
+                  data: Theme.of(
+                    context,
+                  ).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    initiallyExpanded: _stationsExpanded,
+                    onExpansionChanged: (value) {
+                      setState(() {
+                        _stationsExpanded = value;
+                      });
+                    },
+                    title: const Text(
+                      'Engedélyezett állomások',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: const Text(
+                      'Válaszd ki, mely állomásokra mehet a dolgozó, és állítsd be a súlyozást.',
+                    ),
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    children: [
+                      if (workstations.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 8),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Még nincsenek felvéve munkaállomások.',
                             ),
-                            SizedBox(height: 8),
-                            Text('Még nincsenek felvéve munkaállomások.'),
-                          ],
+                          ),
                         )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Engedélyezett állomások',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Ha üresen hagyod, a dolgozó minden nem tiltott állomásra mehet.',
-                            ),
-                            const SizedBox(height: 12),
-                            ...workstations.map(
-                              (station) => CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                value: _allowedStations.contains(station.id),
-                                title: Text(station.name),
-                                subtitle: station.shortName.isNotEmpty
-                                    ? Text('Rövid név: ${station.shortName}')
-                                    : null,
-                                onChanged: (value) {
-                                  _toggleAllowedStation(
-                                    station.id,
-                                    value ?? false,
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
+                      else ...[
+                        const SizedBox(height: 8),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Súlyozás jelentése:',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
                         ),
+                        const SizedBox(height: 8),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            '-2: csak akkor rakja oda, ha mást nem tud',
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text('-1: ritkábban kerüljön oda'),
+                        ),
+                        const SizedBox(height: 4),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text('0: normál'),
+                        ),
+                        const SizedBox(height: 4),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text('1: gyakrabban kerüljön oda'),
+                        ),
+                        const SizedBox(height: 4),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            '2: egy nap akár kétszer is kiosztható oda',
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ...workstations.map((station) {
+                          final isAllowed = _allowedStations.contains(
+                            station.id,
+                          );
+                          final currentValue =
+                              (_stationPreferences[station.id] ?? 0).clamp(
+                                -2,
+                                2,
+                              );
+
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest
+                                    .withValues(alpha: 0.45),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CheckboxListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                    value: isAllowed,
+                                    title: Text(
+                                      station.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    subtitle:
+                                        station.shortName.trim().isNotEmpty
+                                        ? Text('Kód: ${station.shortName}')
+                                        : null,
+                                    onChanged: (value) {
+                                      _toggleAllowedStation(
+                                        station.id,
+                                        value ?? false,
+                                      );
+                                    },
+                                  ),
+                                  if (isAllowed) ...[
+                                    const SizedBox(height: 8),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: _preferenceSteps.map((value) {
+                                        final selected = currentValue == value;
+
+                                        return ChoiceChip(
+                                          label: Text(_preferenceLabel(value)),
+                                          selected: selected,
+                                          onSelected: (_) {
+                                            _setPreference(station.id, value);
+                                          },
+                                        );
+                                      }).toList(),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      _preferenceDescription(currentValue),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-
-              const SizedBox(height: 16),
-
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: workstations.isEmpty
-                      ? const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Tiltott állomások',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            Text('Még nincsenek felvéve munkaállomások.'),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Tiltott állomások',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Az itt megjelölt állomásokra a dolgozó nem kerülhet beosztásra.',
-                            ),
-                            const SizedBox(height: 12),
-                            ...workstations.map(
-                              (station) => CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                value: _blockedStations.contains(station.id),
-                                title: Text(station.name),
-                                subtitle: station.shortName.isNotEmpty
-                                    ? Text('Rövid név: ${station.shortName}')
-                                    : null,
-                                onChanged: (value) {
-                                  _toggleBlockedStation(
-                                    station.id,
-                                    value ?? false,
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: workstations.isEmpty
-                      ? const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Preferált állomások',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            Text('Még nincsenek felvéve munkaállomások.'),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Preferált állomások',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Az itt megjelölt állomások előnyt kapnak a pontozásban.',
-                            ),
-                            const SizedBox(height: 12),
-                            ...workstations.map(
-                              (station) => CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                value: _preferredStations.contains(station.id),
-                                title: Text(station.name),
-                                subtitle: station.shortName.isNotEmpty
-                                    ? Text('Rövid név: ${station.shortName}')
-                                    : null,
-                                onChanged: (value) {
-                                  _togglePreferredStation(
-                                    station.id,
-                                    value ?? false,
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: workstations.isEmpty
-                      ? const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Nem preferált állomások',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            Text('Még nincsenek felvéve munkaállomások.'),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Nem preferált állomások',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Az itt megjelölt állomások hátrébb kerülnek a pontozásban.',
-                            ),
-                            const SizedBox(height: 12),
-                            ...workstations.map(
-                              (station) => CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                value: _nonPreferredStations.contains(
-                                  station.id,
-                                ),
-                                title: Text(station.name),
-                                subtitle: station.shortName.isNotEmpty
-                                    ? Text('Rövid név: ${station.shortName}')
-                                    : null,
-                                onChanged: (value) {
-                                  _toggleNonPreferredStation(
-                                    station.id,
-                                    value ?? false,
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
-              ),
-
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,

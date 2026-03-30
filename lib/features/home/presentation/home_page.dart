@@ -91,12 +91,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   bool _canWorkAt(Employee employee, Workstation workstation) {
-    final blocked = employee.blockedStations.contains(workstation.id);
-    final allowed =
-        employee.allowedStations.isEmpty ||
+    return employee.allowedStations.isEmpty ||
         employee.allowedStations.contains(workstation.id);
-
-    return !blocked && allowed;
   }
 
   Iterable<GeneratedAssignment> _historyAssignments(
@@ -337,12 +333,23 @@ class _HomePageState extends ConsumerState<HomePage> {
       score += diff * 2;
     }
 
-    if (employee.preferredStations.contains(workstation.id)) {
-      score += 25;
-    }
+    final stationPreference = employee.stationPreferenceFor(workstation.id);
 
-    if (employee.nonPreferredStations.contains(workstation.id)) {
-      score -= 25;
+    switch (stationPreference) {
+      case -2:
+        score -= 80;
+        break;
+      case -1:
+        score -= 25;
+        break;
+      case 0:
+        break;
+      case 1:
+        score += 25;
+        break;
+      case 2:
+        score += 60;
+        break;
     }
 
     return score;
@@ -549,65 +556,96 @@ class _HomePageState extends ConsumerState<HomePage> {
       Employee.create(
         id: const Uuid().v4(),
         name: 'Kiss Anna',
-        shortName: 'KA',
         employeeCode: 'D001',
         isActive: true,
         allowedStations: workstationIds,
-        blockedStations: const [],
-        preferredStations: [firstId].where((e) => e.isNotEmpty).toList(),
-        nonPreferredStations: [secondId].where((e) => e.isNotEmpty).toList(),
         maxAssignmentsPerWeek: 5,
         minimumRestDays: 0,
+        stationPreferenceStationIds: [
+          firstId,
+          secondId,
+          thirdId,
+          fourthId,
+        ].where((e) => e.isNotEmpty).toList(),
+        stationPreferenceValues: [2, -1, 1, 0]
+            .take(
+              [
+                firstId,
+                secondId,
+                thirdId,
+                fourthId,
+              ].where((e) => e.isNotEmpty).length,
+            )
+            .toList(),
       ),
       Employee.create(
         id: const Uuid().v4(),
         name: 'Nagy Béla',
-        shortName: 'NB',
         employeeCode: 'D002',
         isActive: true,
         allowedStations: [
           firstId,
           secondId,
         ].where((e) => e.isNotEmpty).toList(),
-        blockedStations: [thirdId].where((e) => e.isNotEmpty).toList(),
-        preferredStations: [firstId].where((e) => e.isNotEmpty).toList(),
-        nonPreferredStations: [secondId].where((e) => e.isNotEmpty).toList(),
         maxAssignmentsPerWeek: 5,
         minimumRestDays: 0,
+        stationPreferenceStationIds: [
+          firstId,
+          secondId,
+        ].where((e) => e.isNotEmpty).toList(),
+        stationPreferenceValues: [
+          1,
+          -1,
+        ].take([firstId, secondId].where((e) => e.isNotEmpty).length).toList(),
       ),
       Employee.create(
         id: const Uuid().v4(),
         name: 'Tóth Csilla',
-        shortName: 'TC',
         employeeCode: 'D003',
         isActive: true,
         allowedStations: [
           thirdId,
           fourthId,
         ].where((e) => e.isNotEmpty).toList(),
-        blockedStations: const [],
-        preferredStations: [firstId].where((e) => e.isNotEmpty).toList(),
-        nonPreferredStations: [secondId].where((e) => e.isNotEmpty).toList(),
         maxAssignmentsPerWeek: 5,
         minimumRestDays: 0,
+        stationPreferenceStationIds: [
+          thirdId,
+          fourthId,
+        ].where((e) => e.isNotEmpty).toList(),
+        stationPreferenceValues: [
+          2,
+          0,
+        ].take([thirdId, fourthId].where((e) => e.isNotEmpty).length).toList(),
       ),
       Employee.create(
         id: const Uuid().v4(),
         name: 'Fekete Dávid',
-        shortName: 'FD',
         employeeCode: 'D004',
         isActive: true,
-        allowedStations: const [],
-        blockedStations: [secondId].where((e) => e.isNotEmpty).toList(),
-        preferredStations: [firstId].where((e) => e.isNotEmpty).toList(),
-        nonPreferredStations: [secondId].where((e) => e.isNotEmpty).toList(),
+        allowedStations: workstationIds,
         maxAssignmentsPerWeek: 5,
         minimumRestDays: 0,
+        stationPreferenceStationIds: [
+          firstId,
+          secondId,
+          thirdId,
+          fourthId,
+        ].where((e) => e.isNotEmpty).toList(),
+        stationPreferenceValues: [0, -2, 1, 0]
+            .take(
+              [
+                firstId,
+                secondId,
+                thirdId,
+                fourthId,
+              ].where((e) => e.isNotEmpty).length,
+            )
+            .toList(),
       ),
       Employee.create(
         id: const Uuid().v4(),
         name: 'Szabó Erika',
-        shortName: 'SZE',
         employeeCode: 'D005',
         isActive: true,
         allowedStations: [
@@ -615,24 +653,43 @@ class _HomePageState extends ConsumerState<HomePage> {
           thirdId,
           fourthId,
         ].where((e) => e.isNotEmpty).toList(),
-        blockedStations: const [],
-        preferredStations: [firstId].where((e) => e.isNotEmpty).toList(),
-        nonPreferredStations: [secondId].where((e) => e.isNotEmpty).toList(),
         maxAssignmentsPerWeek: 5,
         minimumRestDays: 0,
+        stationPreferenceStationIds: [
+          firstId,
+          thirdId,
+          fourthId,
+        ].where((e) => e.isNotEmpty).toList(),
+        stationPreferenceValues: [1, 0, 2]
+            .take(
+              [firstId, thirdId, fourthId].where((e) => e.isNotEmpty).length,
+            )
+            .toList(),
       ),
       Employee.create(
         id: const Uuid().v4(),
         name: 'Varga Ferenc',
-        shortName: 'VF',
         employeeCode: 'D006',
         isActive: true,
-        allowedStations: const [],
-        blockedStations: const [],
-        preferredStations: [firstId].where((e) => e.isNotEmpty).toList(),
-        nonPreferredStations: [secondId].where((e) => e.isNotEmpty).toList(),
+        allowedStations: workstationIds,
         maxAssignmentsPerWeek: 5,
         minimumRestDays: 0,
+        stationPreferenceStationIds: [
+          firstId,
+          secondId,
+          thirdId,
+          fourthId,
+        ].where((e) => e.isNotEmpty).toList(),
+        stationPreferenceValues: [0, 0, 1, -1]
+            .take(
+              [
+                firstId,
+                secondId,
+                thirdId,
+                fourthId,
+              ].where((e) => e.isNotEmpty).length,
+            )
+            .toList(),
       ),
     ];
 
@@ -756,7 +813,14 @@ class _HomePageState extends ConsumerState<HomePage> {
         });
 
         final selectedEmployee = candidates.first;
-        availableEmployees.remove(selectedEmployee);
+        final preference = selectedEmployee.stationPreferenceFor(
+          workstation.id,
+        );
+        final canStayAvailableForSecondAssignment = preference >= 2;
+
+        if (!canStayAvailableForSecondAssignment) {
+          availableEmployees.remove(selectedEmployee);
+        }
 
         generatedAssignments.add(
           GeneratedAssignment.create(

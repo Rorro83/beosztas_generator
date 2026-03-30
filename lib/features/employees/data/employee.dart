@@ -10,65 +10,72 @@ class Employee {
   late String id;
 
   late String name;
-  late String shortName;
   late String employeeCode;
   late bool isActive;
 
+  /// Ha üres, akkor az összes aktív állomás engedélyezett.
   late List<String> allowedStations;
-  late List<String> blockedStations;
-
-  late List<String> preferredStations;
-  late List<String> nonPreferredStations;
 
   late int maxAssignmentsPerWeek;
   late int minimumRestDays;
+
+  /// Állomás alapú súlyozás:
+  /// -2, -1, 0, 1, 2
+  late List<String> stationPreferenceStationIds;
+  late List<int> stationPreferenceValues;
 
   Employee();
 
   Employee.create({
     required this.id,
     required this.name,
-    required this.shortName,
     required this.employeeCode,
     required this.isActive,
     required this.allowedStations,
-    required this.blockedStations,
-    required this.preferredStations,
-    required this.nonPreferredStations,
     required this.maxAssignmentsPerWeek,
     required this.minimumRestDays,
+    required this.stationPreferenceStationIds,
+    required this.stationPreferenceValues,
   });
 
   Employee copyWith({
     String? id,
     String? name,
-    String? shortName,
     String? employeeCode,
     bool? isActive,
     List<String>? allowedStations,
-    List<String>? blockedStations,
-    List<String>? preferredStations,
-    List<String>? nonPreferredStations,
     int? maxAssignmentsPerWeek,
     int? minimumRestDays,
+    List<String>? stationPreferenceStationIds,
+    List<int>? stationPreferenceValues,
   }) {
     return Employee.create(
       id: id ?? this.id,
       name: name ?? this.name,
-      shortName: shortName ?? this.shortName,
       employeeCode: employeeCode ?? this.employeeCode,
       isActive: isActive ?? this.isActive,
       allowedStations:
           allowedStations ?? List<String>.from(this.allowedStations),
-      blockedStations:
-          blockedStations ?? List<String>.from(this.blockedStations),
-      preferredStations:
-          preferredStations ?? List<String>.from(this.preferredStations),
-      nonPreferredStations:
-          nonPreferredStations ?? List<String>.from(this.nonPreferredStations),
       maxAssignmentsPerWeek:
           maxAssignmentsPerWeek ?? this.maxAssignmentsPerWeek,
       minimumRestDays: minimumRestDays ?? this.minimumRestDays,
+      stationPreferenceStationIds:
+          stationPreferenceStationIds ??
+          List<String>.from(this.stationPreferenceStationIds),
+      stationPreferenceValues:
+          stationPreferenceValues ??
+          List<int>.from(this.stationPreferenceValues),
     )..isarId = isarId;
+  }
+
+  int stationPreferenceFor(String stationId) {
+    final index = stationPreferenceStationIds.indexOf(stationId);
+    if (index == -1) return 0;
+    if (index >= stationPreferenceValues.length) return 0;
+
+    final value = stationPreferenceValues[index];
+    if (value < -2) return -2;
+    if (value > 2) return 2;
+    return value;
   }
 }

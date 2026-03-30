@@ -22,43 +22,33 @@ const EmployeeSchema = CollectionSchema(
       name: r'allowedStations',
       type: IsarType.stringList,
     ),
-    r'blockedStations': PropertySchema(
-      id: 1,
-      name: r'blockedStations',
-      type: IsarType.stringList,
-    ),
     r'employeeCode': PropertySchema(
-      id: 2,
+      id: 1,
       name: r'employeeCode',
       type: IsarType.string,
     ),
-    r'id': PropertySchema(id: 3, name: r'id', type: IsarType.string),
-    r'isActive': PropertySchema(id: 4, name: r'isActive', type: IsarType.bool),
+    r'id': PropertySchema(id: 2, name: r'id', type: IsarType.string),
+    r'isActive': PropertySchema(id: 3, name: r'isActive', type: IsarType.bool),
     r'maxAssignmentsPerWeek': PropertySchema(
-      id: 5,
+      id: 4,
       name: r'maxAssignmentsPerWeek',
       type: IsarType.long,
     ),
     r'minimumRestDays': PropertySchema(
-      id: 6,
+      id: 5,
       name: r'minimumRestDays',
       type: IsarType.long,
     ),
-    r'name': PropertySchema(id: 7, name: r'name', type: IsarType.string),
-    r'nonPreferredStations': PropertySchema(
+    r'name': PropertySchema(id: 6, name: r'name', type: IsarType.string),
+    r'stationPreferenceStationIds': PropertySchema(
+      id: 7,
+      name: r'stationPreferenceStationIds',
+      type: IsarType.stringList,
+    ),
+    r'stationPreferenceValues': PropertySchema(
       id: 8,
-      name: r'nonPreferredStations',
-      type: IsarType.stringList,
-    ),
-    r'preferredStations': PropertySchema(
-      id: 9,
-      name: r'preferredStations',
-      type: IsarType.stringList,
-    ),
-    r'shortName': PropertySchema(
-      id: 10,
-      name: r'shortName',
-      type: IsarType.string,
+      name: r'stationPreferenceValues',
+      type: IsarType.longList,
     ),
   },
 
@@ -104,31 +94,17 @@ int _employeeEstimateSize(
       bytesCount += value.length * 3;
     }
   }
-  bytesCount += 3 + object.blockedStations.length * 3;
-  {
-    for (var i = 0; i < object.blockedStations.length; i++) {
-      final value = object.blockedStations[i];
-      bytesCount += value.length * 3;
-    }
-  }
   bytesCount += 3 + object.employeeCode.length * 3;
   bytesCount += 3 + object.id.length * 3;
   bytesCount += 3 + object.name.length * 3;
-  bytesCount += 3 + object.nonPreferredStations.length * 3;
+  bytesCount += 3 + object.stationPreferenceStationIds.length * 3;
   {
-    for (var i = 0; i < object.nonPreferredStations.length; i++) {
-      final value = object.nonPreferredStations[i];
+    for (var i = 0; i < object.stationPreferenceStationIds.length; i++) {
+      final value = object.stationPreferenceStationIds[i];
       bytesCount += value.length * 3;
     }
   }
-  bytesCount += 3 + object.preferredStations.length * 3;
-  {
-    for (var i = 0; i < object.preferredStations.length; i++) {
-      final value = object.preferredStations[i];
-      bytesCount += value.length * 3;
-    }
-  }
-  bytesCount += 3 + object.shortName.length * 3;
+  bytesCount += 3 + object.stationPreferenceValues.length * 8;
   return bytesCount;
 }
 
@@ -139,16 +115,14 @@ void _employeeSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeStringList(offsets[0], object.allowedStations);
-  writer.writeStringList(offsets[1], object.blockedStations);
-  writer.writeString(offsets[2], object.employeeCode);
-  writer.writeString(offsets[3], object.id);
-  writer.writeBool(offsets[4], object.isActive);
-  writer.writeLong(offsets[5], object.maxAssignmentsPerWeek);
-  writer.writeLong(offsets[6], object.minimumRestDays);
-  writer.writeString(offsets[7], object.name);
-  writer.writeStringList(offsets[8], object.nonPreferredStations);
-  writer.writeStringList(offsets[9], object.preferredStations);
-  writer.writeString(offsets[10], object.shortName);
+  writer.writeString(offsets[1], object.employeeCode);
+  writer.writeString(offsets[2], object.id);
+  writer.writeBool(offsets[3], object.isActive);
+  writer.writeLong(offsets[4], object.maxAssignmentsPerWeek);
+  writer.writeLong(offsets[5], object.minimumRestDays);
+  writer.writeString(offsets[6], object.name);
+  writer.writeStringList(offsets[7], object.stationPreferenceStationIds);
+  writer.writeLongList(offsets[8], object.stationPreferenceValues);
 }
 
 Employee _employeeDeserialize(
@@ -159,17 +133,15 @@ Employee _employeeDeserialize(
 ) {
   final object = Employee();
   object.allowedStations = reader.readStringList(offsets[0]) ?? [];
-  object.blockedStations = reader.readStringList(offsets[1]) ?? [];
-  object.employeeCode = reader.readString(offsets[2]);
-  object.id = reader.readString(offsets[3]);
-  object.isActive = reader.readBool(offsets[4]);
+  object.employeeCode = reader.readString(offsets[1]);
+  object.id = reader.readString(offsets[2]);
+  object.isActive = reader.readBool(offsets[3]);
   object.isarId = id;
-  object.maxAssignmentsPerWeek = reader.readLong(offsets[5]);
-  object.minimumRestDays = reader.readLong(offsets[6]);
-  object.name = reader.readString(offsets[7]);
-  object.nonPreferredStations = reader.readStringList(offsets[8]) ?? [];
-  object.preferredStations = reader.readStringList(offsets[9]) ?? [];
-  object.shortName = reader.readString(offsets[10]);
+  object.maxAssignmentsPerWeek = reader.readLong(offsets[4]);
+  object.minimumRestDays = reader.readLong(offsets[5]);
+  object.name = reader.readString(offsets[6]);
+  object.stationPreferenceStationIds = reader.readStringList(offsets[7]) ?? [];
+  object.stationPreferenceValues = reader.readLongList(offsets[8]) ?? [];
   return object;
 }
 
@@ -183,25 +155,21 @@ P _employeeDeserializeProp<P>(
     case 0:
       return (reader.readStringList(offset) ?? []) as P;
     case 1:
-      return (reader.readStringList(offset) ?? []) as P;
+      return (reader.readString(offset)) as P;
     case 2:
       return (reader.readString(offset)) as P;
     case 3:
-      return (reader.readString(offset)) as P;
-    case 4:
       return (reader.readBool(offset)) as P;
+    case 4:
+      return (reader.readLong(offset)) as P;
     case 5:
       return (reader.readLong(offset)) as P;
     case 6:
-      return (reader.readLong(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 7:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringList(offset) ?? []) as P;
     case 8:
-      return (reader.readStringList(offset) ?? []) as P;
-    case 9:
-      return (reader.readStringList(offset) ?? []) as P;
-    case 10:
-      return (reader.readString(offset)) as P;
+      return (reader.readLongList(offset) ?? []) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -599,206 +567,6 @@ extension EmployeeQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.listLength(
         r'allowedStations',
-        lower,
-        includeLower,
-        upper,
-        includeUpper,
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementEqualTo(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'blockedStations',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'blockedStations',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'blockedStations',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'blockedStations',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementStartsWith(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'blockedStations',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementEndsWith(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'blockedStations',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'blockedStations',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'blockedStations',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'blockedStations', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsElementIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'blockedStations', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'blockedStations', length, true, length, true);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'blockedStations', 0, true, 0, true);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'blockedStations', 0, false, 999999, true);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsLengthLessThan(int length, {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'blockedStations', 0, true, length, include);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsLengthGreaterThan(int length, {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'blockedStations',
-        length,
-        include,
-        999999,
-        true,
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  blockedStationsLengthBetween(
-    int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'blockedStations',
         lower,
         includeLower,
         upper,
@@ -1429,14 +1197,14 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementEqualTo(
+  stationPreferenceStationIdsElementEqualTo(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
-          property: r'nonPreferredStations',
+          property: r'stationPreferenceStationIds',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1445,7 +1213,7 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementGreaterThan(
+  stationPreferenceStationIdsElementGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
@@ -1454,7 +1222,7 @@ extension EmployeeQueryFilter
       return query.addFilterCondition(
         FilterCondition.greaterThan(
           include: include,
-          property: r'nonPreferredStations',
+          property: r'stationPreferenceStationIds',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1463,7 +1231,7 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementLessThan(
+  stationPreferenceStationIdsElementLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
@@ -1472,7 +1240,7 @@ extension EmployeeQueryFilter
       return query.addFilterCondition(
         FilterCondition.lessThan(
           include: include,
-          property: r'nonPreferredStations',
+          property: r'stationPreferenceStationIds',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1481,7 +1249,7 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementBetween(
+  stationPreferenceStationIdsElementBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1491,7 +1259,7 @@ extension EmployeeQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.between(
-          property: r'nonPreferredStations',
+          property: r'stationPreferenceStationIds',
           lower: lower,
           includeLower: includeLower,
           upper: upper,
@@ -1503,14 +1271,14 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementStartsWith(
+  stationPreferenceStationIdsElementStartsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.startsWith(
-          property: r'nonPreferredStations',
+          property: r'stationPreferenceStationIds',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1519,14 +1287,14 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementEndsWith(
+  stationPreferenceStationIdsElementEndsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.endsWith(
-          property: r'nonPreferredStations',
+          property: r'stationPreferenceStationIds',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1535,14 +1303,14 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementContains(
+  stationPreferenceStationIdsElementContains(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.contains(
-          property: r'nonPreferredStations',
+          property: r'stationPreferenceStationIds',
           value: value,
           caseSensitive: caseSensitive,
         ),
@@ -1551,14 +1319,14 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementMatches(
+  stationPreferenceStationIdsElementMatches(
     String pattern, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.matches(
-          property: r'nonPreferredStations',
+          property: r'stationPreferenceStationIds',
           wildcard: pattern,
           caseSensitive: caseSensitive,
         ),
@@ -1567,20 +1335,11 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementIsEmpty() {
+  stationPreferenceStationIdsElementIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'nonPreferredStations', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsElementIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'nonPreferredStations',
+        FilterCondition.equalTo(
+          property: r'stationPreferenceStationIds',
           value: '',
         ),
       );
@@ -1588,10 +1347,22 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsLengthEqualTo(int length) {
+  stationPreferenceStationIdsElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'stationPreferenceStationIds',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Employee, Employee, QAfterFilterCondition>
+  stationPreferenceStationIdsLengthEqualTo(int length) {
     return QueryBuilder.apply(this, (query) {
       return query.listLength(
-        r'nonPreferredStations',
+        r'stationPreferenceStationIds',
         length,
         true,
         length,
@@ -1601,24 +1372,33 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsIsEmpty() {
+  stationPreferenceStationIdsIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'nonPreferredStations', 0, true, 0, true);
+      return query.listLength(r'stationPreferenceStationIds', 0, true, 0, true);
     });
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'nonPreferredStations', 0, false, 999999, true);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsLengthLessThan(int length, {bool include = false}) {
+  stationPreferenceStationIdsIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.listLength(
-        r'nonPreferredStations',
+        r'stationPreferenceStationIds',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<Employee, Employee, QAfterFilterCondition>
+  stationPreferenceStationIdsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'stationPreferenceStationIds',
         0,
         true,
         length,
@@ -1628,10 +1408,13 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsLengthGreaterThan(int length, {bool include = false}) {
+  stationPreferenceStationIdsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.listLength(
-        r'nonPreferredStations',
+        r'stationPreferenceStationIds',
         length,
         include,
         999999,
@@ -1641,7 +1424,7 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  nonPreferredStationsLengthBetween(
+  stationPreferenceStationIdsLengthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
@@ -1649,7 +1432,7 @@ extension EmployeeQueryFilter
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.listLength(
-        r'nonPreferredStations',
+        r'stationPreferenceStationIds',
         lower,
         includeLower,
         upper,
@@ -1659,182 +1442,114 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementEqualTo(String value, {bool caseSensitive = true}) {
+  stationPreferenceValuesElementEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
-          property: r'preferredStations',
+          property: r'stationPreferenceValues',
           value: value,
-          caseSensitive: caseSensitive,
         ),
       );
     });
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
+  stationPreferenceValuesElementGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(
           include: include,
-          property: r'preferredStations',
+          property: r'stationPreferenceValues',
           value: value,
-          caseSensitive: caseSensitive,
         ),
       );
     });
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
+  stationPreferenceValuesElementLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.lessThan(
           include: include,
-          property: r'preferredStations',
+          property: r'stationPreferenceValues',
           value: value,
-          caseSensitive: caseSensitive,
         ),
       );
     });
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementBetween(
-    String lower,
-    String upper, {
+  stationPreferenceValuesElementBetween(
+    int lower,
+    int upper, {
     bool includeLower = true,
     bool includeUpper = true,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.between(
-          property: r'preferredStations',
+          property: r'stationPreferenceValues',
           lower: lower,
           includeLower: includeLower,
           upper: upper,
           includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
         ),
       );
     });
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'preferredStations',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementEndsWith(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'preferredStations',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'preferredStations',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'preferredStations',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'preferredStations', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsElementIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'preferredStations', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'preferredStations', length, true, length, true);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'preferredStations', 0, true, 0, true);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'preferredStations', 0, false, 999999, true);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsLengthLessThan(int length, {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'preferredStations', 0, true, length, include);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsLengthGreaterThan(int length, {bool include = false}) {
+  stationPreferenceValuesLengthEqualTo(int length) {
     return QueryBuilder.apply(this, (query) {
       return query.listLength(
-        r'preferredStations',
+        r'stationPreferenceValues',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<Employee, Employee, QAfterFilterCondition>
+  stationPreferenceValuesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'stationPreferenceValues', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<Employee, Employee, QAfterFilterCondition>
+  stationPreferenceValuesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'stationPreferenceValues',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<Employee, Employee, QAfterFilterCondition>
+  stationPreferenceValuesLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'stationPreferenceValues',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<Employee, Employee, QAfterFilterCondition>
+  stationPreferenceValuesLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'stationPreferenceValues',
         length,
         include,
         999999,
@@ -1844,7 +1559,7 @@ extension EmployeeQueryFilter
   }
 
   QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  preferredStationsLengthBetween(
+  stationPreferenceValuesLengthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
@@ -1852,158 +1567,11 @@ extension EmployeeQueryFilter
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.listLength(
-        r'preferredStations',
+        r'stationPreferenceValues',
         lower,
         includeLower,
         upper,
         includeUpper,
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition> shortNameEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'shortName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition> shortNameGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'shortName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition> shortNameLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'shortName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition> shortNameBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'shortName',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition> shortNameStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'shortName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition> shortNameEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'shortName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition> shortNameContains(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'shortName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition> shortNameMatches(
-    String pattern, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'shortName',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition> shortNameIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'shortName', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterFilterCondition>
-  shortNameIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'shortName', value: ''),
       );
     });
   }
@@ -2086,18 +1654,6 @@ extension EmployeeQuerySortBy on QueryBuilder<Employee, Employee, QSortBy> {
   QueryBuilder<Employee, Employee, QAfterSortBy> sortByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterSortBy> sortByShortName() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortName', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterSortBy> sortByShortNameDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortName', Sort.desc);
     });
   }
 }
@@ -2188,18 +1744,6 @@ extension EmployeeQuerySortThenBy
       return query.addSortBy(r'name', Sort.desc);
     });
   }
-
-  QueryBuilder<Employee, Employee, QAfterSortBy> thenByShortName() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortName', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QAfterSortBy> thenByShortNameDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortName', Sort.desc);
-    });
-  }
 }
 
 extension EmployeeQueryWhereDistinct
@@ -2207,12 +1751,6 @@ extension EmployeeQueryWhereDistinct
   QueryBuilder<Employee, Employee, QDistinct> distinctByAllowedStations() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'allowedStations');
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QDistinct> distinctByBlockedStations() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'blockedStations');
     });
   }
 
@@ -2259,23 +1797,17 @@ extension EmployeeQueryWhereDistinct
     });
   }
 
-  QueryBuilder<Employee, Employee, QDistinct> distinctByNonPreferredStations() {
+  QueryBuilder<Employee, Employee, QDistinct>
+  distinctByStationPreferenceStationIds() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'nonPreferredStations');
+      return query.addDistinctBy(r'stationPreferenceStationIds');
     });
   }
 
-  QueryBuilder<Employee, Employee, QDistinct> distinctByPreferredStations() {
+  QueryBuilder<Employee, Employee, QDistinct>
+  distinctByStationPreferenceValues() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'preferredStations');
-    });
-  }
-
-  QueryBuilder<Employee, Employee, QDistinct> distinctByShortName({
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'shortName', caseSensitive: caseSensitive);
+      return query.addDistinctBy(r'stationPreferenceValues');
     });
   }
 }
@@ -2292,13 +1824,6 @@ extension EmployeeQueryProperty
   allowedStationsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'allowedStations');
-    });
-  }
-
-  QueryBuilder<Employee, List<String>, QQueryOperations>
-  blockedStationsProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'blockedStations');
     });
   }
 
@@ -2340,22 +1865,16 @@ extension EmployeeQueryProperty
   }
 
   QueryBuilder<Employee, List<String>, QQueryOperations>
-  nonPreferredStationsProperty() {
+  stationPreferenceStationIdsProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'nonPreferredStations');
+      return query.addPropertyName(r'stationPreferenceStationIds');
     });
   }
 
-  QueryBuilder<Employee, List<String>, QQueryOperations>
-  preferredStationsProperty() {
+  QueryBuilder<Employee, List<int>, QQueryOperations>
+  stationPreferenceValuesProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'preferredStations');
-    });
-  }
-
-  QueryBuilder<Employee, String, QQueryOperations> shortNameProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'shortName');
+      return query.addPropertyName(r'stationPreferenceValues');
     });
   }
 }
